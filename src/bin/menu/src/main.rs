@@ -115,10 +115,12 @@ fn main() -> io::Result<()> {
             if let Event::Key(key_event) = event::read()? {
                 match key_event.code { 
                     KeyCode::Up => {
-                        if selected > 0 {
-                            selected -= 1;
-                        } else {
-                            selected = items.len() - 1;
+                        if !items.is_empty() {
+                            if selected > 0 {
+                                selected -= 1;
+                            } else {
+                                selected = items.len() - 1;
+                            }
                         }
                     },
                     KeyCode::Down => {
