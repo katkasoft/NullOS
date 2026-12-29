@@ -26,13 +26,27 @@ fn main() {
     std::fs::create_dir_all("/sys").ok();
     std::fs::create_dir_all("/dev").ok();
     std::fs::create_dir_all("/run").ok();
+    std::fs::create_dir_all("/tmp").ok();
     println!("Mounting kernel virtual filesystems...");
+    println!("Mounting: /proc");
     mount_fs("proc", "/proc", "proc", 0);
+    println!("Mounting: /sys");
     mount_fs("sysfs", "/sys", "sysfs", 0);
+    println!("Mounting: /dev");
     mount_fs("devtmpfs", "/dev", "devtmpfs", 0);
+    println!("Mounting: /dev/pts");
+    std::fs::create_dir_all("/dev/pts").ok();
+    mount_fs("devpts", "/dev/pts", "devpts", 0);
+    println!("Mounting: /run");
     mount_fs("tmpfs", "/run", "tmpfs", 0);
-    println!("Starting menu...");
+    println!("Mounting: /tmp");
+    mount_fs("tmpfs", "/tmp", "tmpfs", 0);
+    println!("Setting hostname...");
+    unsafe {
+        libc::sethostname(b"nullos\0".as_ptr() as *const libc::c_char, 6);
+    }
     std::env::set_var("HOME", "/root");
+    println!("Starting menu...");
     let shell = CString::new("/bin/menu").unwrap();
     let args = [shell.as_ptr(), ptr::null()];
     loop {
@@ -48,6 +62,8 @@ fn main() {
                     let exit_code = WEXITSTATUS(status);
                     if exit_code == 0 {
                         libc::reboot(libc::LINUX_REBOOT_CMD_POWER_OFF);
+                    } else {
+                        std::thread::sleep(std::time::Duration::from_secs(1));
                     }
                 }
             } else {
