@@ -209,6 +209,8 @@ fn main() -> io::Result<()>{
                     KeyCode::Char(c) => {
                         if pending_quit {
                             if c == 'y' || c == 'Y' {
+                                disable_raw_mode()?;
+                                print!("\x1B[2J\x1B[1;1H");
                                 std::process::exit(0)
                             } else {
                                 pending_quit = false;
