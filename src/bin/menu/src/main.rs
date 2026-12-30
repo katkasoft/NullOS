@@ -85,7 +85,10 @@ fn main() -> io::Result<()> {
         let (width, height) = terminal::size()?;
         let max_visible_items = height.saturating_sub(2) as usize;
         execute!(std::io::stdout(), crossterm::terminal::Clear(crossterm::terminal::ClearType::All), MoveTo(0, 0))?; 
-        let header_text = " NullOS Menu".to_string();
+        let header_text = match args.len() {
+            1 => "NullOS Menu ".to_string(),
+            _ => format!("NullOS Menu - {} ", args[1].clone())
+        };
         let padded_header = format!("{:<width$}", header_text, width = width as usize);
         print!("{}\r\n", padded_header.black().on_white().bold());
         if selected < offset {
